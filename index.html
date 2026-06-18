@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Асық Ату - Интерактивті Ықтималдық Картасы (STEM)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+        }
+        .title-font {
+            font-family: 'Comfortaa', cursive;
+        }
+        .asyk-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .asyk-card:hover {
+            transform: translateY(-5px);
+        }
+        /* Асықтың айналу анимациясы */
+        @keyframes roll-asyk {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(360deg) scale(1.3); }
+            100% { transform: rotate(720deg) scale(1); }
+        }
+        .rolling {
+            animation: roll-asyk 0.8s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Жоғарғы Навигациялық панель -->
+    <nav class="bg-gradient-to-r from-teal-700 to-cyan-800 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <span class="text-3xl">🎯</span>
+                    <div>
+                        <h1 class="text-lg font-bold title-font tracking-wide leading-none">АСЫҚ АТУ</h1>
+                        <p class="text-xs text-cyan-200">Сандық сауаттылық & Дене тәрбиесі</p>
+                    </div>
+                </div>
+                <!-- Меню -->
+                <div class="hidden xl:flex space-x-2 text-xs font-medium">
+                    <button onclick="switchTab('dashboard')" class="tab-btn px-3 py-2 rounded-md bg-teal-800 text-white transition">Басты бет</button>
+                    <button onclick="switchTab('simulator')" class="tab-btn px-3 py-2 rounded-md hover:bg-teal-600 transition">Виртуалды Симулятор</button>
+                    <button onclick="switchTab('journal')" class="tab-btn px-3 py-2 rounded-md hover:bg-teal-600 transition">Сабақ Журналы</button>
+                    <button onclick="switchTab('practical')" class="tab-btn px-3 py-2 rounded-md hover:bg-teal-600 transition bg-amber-600 text-white font-bold">🧪 Практикалық Жұмыс</button>
+                    <button onclick="switchTab('analytics')" class="tab-btn px-3 py-2 rounded-md hover:bg-teal-600 transition">Ықтималдық Картасы</button>
+                    <button onclick="switchTab('pedagogical')" class="tab-btn px-3 py-2 rounded-md hover:bg-teal-600 transition">Педагогикалық Идея</button>
+                    <button onclick="switchTab('quiz')" class="tab-btn px-3 py-2 rounded-md hover:bg-teal-600 transition">Сынақ (Викторина)</button>
+                </div>
+                <!-- Мобильді меню түймесі -->
+                <div class="xl:hidden">
+                    <button id="mobile-menu-btn" class="text-white hover:text-cyan-200 focus:outline-none">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Мобильді меню тізімі -->
+        <div id="mobile-menu" class="hidden xl:hidden bg-teal-800 px-4 pt-2 pb-4 space-y-1">
+            <button onclick="switchTab('dashboard')" class="block w-full text-left px-3 py-2 rounded text-white hover:bg-teal-700">Басты бет</button>
+            <button onclick="switchTab('simulator')" class="block w-full text-left px-3 py-2 rounded text-white hover:bg-teal-700">Виртуалды Симулятор</button>
+            <button onclick="switchTab('journal')" class="block w-full text-left px-3 py-2 rounded text-white hover:bg-teal-700">Сабақ Журналы</button>
+            <button onclick="switchTab('practical')" class="block w-full text-left px-3 py-2 rounded text-amber-300 font-bold hover:bg-teal-700">🧪 Практикалық Жұмыс</button>
+            <button onclick="switchTab('analytics')" class="block w-full text-left px-3 py-2 rounded text-white hover:bg-teal-700">Ықтималдық Картасы</button>
+            <button onclick="switchTab('pedagogical')" class="block w-full text-left px-3 py-2 rounded text-white hover:bg-teal-700">Педагогикалық Идея</button>
+            <button onclick="switchTab('quiz')" class="block w-full text-left px-3 py-2 rounded text-white hover:bg-teal-700">Сынақ (Викторина)</button>
+        </div>
+    </nav>
+
+    <!-- Хабарламалар контейнері (Custom Notification) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none flex items-center space-x-3">
+        <span id="toast-icon">💡</span>
+        <span id="toast-text" class="text-sm font-medium"></span>
+    </div>
+
+    <!-- НЕГІЗГІ МАЗМҰН -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+
+        <!-- 1. БАСТЫ БЕТ (DASHBOARD) -->
+        <section id="tab-dashboard" class="tab-content space-y-6">
+            <!-- Banner -->
+            <div class="relative rounded-3xl overflow-hidden bg-gradient-to-r from-teal-600 via-cyan-600 to-emerald-600 text-white p-8 sm:p-12 shadow-xl">
+                <div class="absolute right-0 top-0 opacity-10 transform translate-x-12 -translate-y-12">
+                    <i class="fa-solid fa-dice text-[250px]"></i>
+                </div>
+                <div class="max-w-2xl relative z-10 space-y-4">
+                    <span class="bg-teal-800 bg-opacity-40 text-emerald-100 text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full">STEM білім беру жобасы</span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold title-font">Асық ату нәтижелерінің ықтималдық картасы</h2>
+                    <p class="text-cyan-100 text-sm sm:text-base leading-relaxed">
+                        Бұл платформа ұлттық ойын — Асық ату арқылы дене тәрбиесі, математика (ықтималдықтар теориясы) және цифрлық сауаттылықты бір арнаға тоғыстырады. Оқушылар физикалық белсенділік пен сандық талдауды қатар меңгереді.
+                    </p>
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <button onclick="switchTab('practical')" class="bg-amber-500 text-slate-950 hover:bg-amber-400 font-bold px-5 py-2.5 rounded-xl shadow-md transition flex items-center space-x-2">
+                            <i class="fa-solid fa-flask-vial"></i>
+                            <span>Практикалық жұмыс бастау</span>
+                        </button>
+                        <button onclick="switchTab('simulator')" class="bg-white text-teal-800 hover:bg-cyan-50 font-semibold px-5 py-2.5 rounded-xl shadow-md transition flex items-center space-x-2">
+                            <i class="fa-solid fa-play"></i>
+                            <span>Виртуалды симулятор</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Үш негізгі бағыт (Кіріктіру) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Дене тәрбиесі -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-3">
+                    <div class="w-12 h-12 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-xl font-bold">
+                        🏃‍♂️
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800">1. Дене шынықтыру</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Оқушылар асық ату барысында мергендік, икемділік және координациялық қабілеттерін дамытады. Нақты лақтырулар арқылы деректер жинайды.
+                    </p>
+                </div>
+                <!-- Математика -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-3">
+                    <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-xl font-bold">
+                        📐
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800">2. Математика & Статистика</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Жиналған мәліметтерден асықтардың түсу түрлерін (Алшы, Тәйке, Бүк, Шік) санап, тәжірибелік ықтималдықты есептейді және оны теориямен салыстырады.
+                    </p>
+                </div>
+                <!-- Сандық сауаттылық -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-3">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl font-bold">
+                        💻
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800">3. Цифрлық сауаттылық</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Оқушылар симуляторларды басқаруды, деректерді цифрлық кестеге енгізуді және графикалық ықтималдық карталарын талдауды үйренеді.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Ойын қысқаша ережесі (Асықтың қалыптары) -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                <h3 class="text-xl font-bold mb-6 text-slate-800 text-center title-font">Асықтың негізгі түсу қалыптары</h3>
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-slate-50 p-4 rounded-xl text-center space-y-2 border border-slate-200">
+                        <div class="text-4xl">👑</div>
+                        <h4 class="font-bold text-teal-800">Алшы</h4>
+                        <p class="text-xs text-slate-500">Асықтың иісі (ойығы) төмен қарап, бүгірі жоғары тұрған қалып. Ең жоғары ұпай немесе сәттілік белгісі.</p>
+                        <span class="inline-block text-[10px] bg-teal-100 text-teal-800 px-2 py-0.5 rounded-full font-bold">Ықтималдығы: ~15%</span>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl text-center space-y-2 border border-slate-200">
+                        <div class="text-4xl">🛡️</div>
+                        <h4 class="font-bold text-cyan-800">Тәйке</h4>
+                        <p class="text-xs text-slate-500">Алшыға қарама-қарсы қалып — асықтың тегіс табаны жоғары қарап тұрған жағдайы.</p>
+                        <span class="inline-block text-[10px] bg-cyan-100 text-cyan-800 px-2 py-0.5 rounded-full font-bold">Ықтималдығы: ~15%</span>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl text-center space-y-2 border border-slate-200">
+                        <div class="text-4xl">🐪</div>
+                        <h4 class="font-bold text-amber-800">Бүк</h4>
+                        <p class="text-xs text-slate-500">Асықтың dөңес (арқа) жағы жоғары қарап, бүйірінен жатқан қалып.</p>
+                        <span class="inline-block text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">Ықтималдығы: ~35%</span>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl text-center space-y-2 border border-slate-200">
+                        <div class="text-4xl">🐏</div>
+                        <h4 class="font-bold text-rose-800">Шік</h4>
+                        <p class="text-xs text-slate-500">Бүкке қарама-қарсы — асықтың шұңқыр (бауыр) жағы жоғары қарап, бүйірінен жатқан қалып.</p>
+                        <span class="inline-block text-[10px] bg-rose-100 text-rose-800 px-2 py-0.5 rounded-full font-bold">Ықтималдығы: ~35%</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. ВИРТУАЛДЫ СИМУЛЯТОР -->
+        <section id="tab-simulator" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Лақтыруды басқару -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-5 lg:col-span-1">
+                    <h3 class="text-lg font-bold text-slate-800 border-b pb-3">🎯 Симуляция параметрлері</h3>
+                    
+                    <div class="space-y-2">
+                        <label class="text-sm font-semibold text-slate-600 block">Бір мезетте лақтырылатын асық саны:</label>
+                        <select id="sim-count" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 font-medium">
+                            <option value="1">1 асық</option>
+                            <option value="5">5 асық</option>
+                            <option value="10">10 асық</option>
+                            <option value="50">50 асық</option>
+                            <option value="100">100 асық</option>
+                            <option value="500">500 асық</option>
+                        </select>
+                    </div>
+
+                    <div class="space-y-3 pt-2">
+                        <button onclick="rollAsyks()" class="w-full bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white font-bold p-4 rounded-xl shadow-lg transition transform active:scale-95 flex items-center justify-center space-x-2">
+                            <span class="text-xl">🎲</span>
+                            <span>Асықтарды лақтыру</span>
+                        </button>
+                        
+                        <button onclick="resetSimulator()" class="w-full border border-slate-200 hover:bg-slate-50 text-slate-600 font-semibold p-3 rounded-xl transition flex items-center justify-center space-x-2 text-sm">
+                            <i class="fa-solid fa-rotate-right"></i>
+                            <span>Нәтижелерді нөлдеу</span>
+                        </button>
+                    </div>
+
+                    <!-- Тарихи статистика -->
+                    <div class="bg-slate-50 p-4 rounded-xl space-y-3 text-xs border border-slate-200">
+                        <h4 class="font-bold text-slate-700 flex justify-between">
+                            <span>Жиынтық статистика</span>
+                            <span class="text-teal-600" id="sim-total-thrown">Барлығы: 0 рет</span>
+                        </h4>
+                        <div class="space-y-1.5" id="sim-history-list">
+                            <div class="flex justify-between">
+                                <span class="font-medium text-slate-500">👑 Алшы:</span>
+                                <span class="font-bold" id="sim-stat-alshy">0 (0%)</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="font-medium text-slate-500">🛡️ Тәйке:</span>
+                                <span class="font-bold" id="sim-stat-taike">0 (0%)</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="font-medium text-slate-500">🐪 Бүк:</span>
+                                <span class="font-bold" id="sim-stat-buk">0 (0%)</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="font-medium text-slate-500">🐏 Шік:</span>
+                                <span class="font-bold" id="sim-stat-shik">0 (0%)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Лақтыру алаңы (Анимация мен Көрнекілік) -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 lg:col-span-2 flex flex-col justify-between min-h-[400px]">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800 border-b pb-3 flex justify-between items-center">
+                            <span>🏟️ Ойын алаңы</span>
+                            <span id="field-count-label" class="text-sm font-normal text-slate-500">Лақтыру күтілуде...</span>
+                        </h3>
+                        
+                        <!-- Визуалды асықтар орналасатын аймақ -->
+                        <div id="asyk-playground" class="grid grid-cols-2 sm:grid-cols-5 gap-4 py-8 items-center justify-items-center min-h-[250px]">
+                            <!-- Бастапқы күй -->
+                            <div class="col-span-full text-center text-slate-400 py-12 space-y-2">
+                                <span class="text-5xl block animate-bounce">🎯</span>
+                                <p class="text-sm font-medium">Асықтарды лақтыру батырмасын басып, ойынды бастаңыз</p>
+                                <p class="text-xs">Физикалық түсу ықтималдығы есепке алынады.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Талдау -->
+                    <div class="bg-teal-50 border border-teal-100 p-4 rounded-xl text-xs text-teal-900 leading-relaxed">
+                        <strong>💡 Салыстыру:</strong> Физикалық асықтың Бүк және Шік жағы жалпақ әрі дөңес болғандықтан, жерге түсу ықтималдығы жоғары болады (әрқайсысы шамамен 30-35%). Алшы мен Тәйке тұруы үшін ауырлық орталығы мен инерция ерекше болуы керек, сондықтан олардың түсу ықтималдығы төмен (әрқайсысы ~15%).
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. НАҚТЫ САБАҚ ЖУРНАЛЫ -->
+        <section id="tab-journal" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b pb-4 mb-6 gap-4">
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-800 title-font">📝 Сабақтағы тәжірибелік мәліметтерді тіркеу журналы</h3>
+                        <p class="text-xs text-slate-500">Дене шынықтыру сабағында оқушылар топтарға бөлініп асық лақтырады және нәтижені осы жерге енгізеді.</p>
+                    </div>
+                    <button onclick="openAddDataModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-sm transition flex items-center space-x-2">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Нәтиге енгізу</span>
+                    </button>
+                </div>
+
+                <!-- Кері байланыс немесе Кесте -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-slate-400 text-xs font-semibold uppercase bg-slate-50">
+                                <th class="p-3">Сынып / Топ</th>
+                                <th class="p-3">Оқушының аты</th>
+                                <th class="p-3 text-center">👑 Алшы</th>
+                                <th class="p-3 text-center">🛡️ Тәйке</th>
+                                <th class="p-3 text-center">🐪 Бүк</th>
+                                <th class="p-3 text-center">🐏 Шік</th>
+                                <th class="p-3 text-center">Қосынды</th>
+                                <th class="p-3 text-right">Әрекет</th>
+                            </tr>
+                        </thead>
+                        <tbody id="journal-table-body" class="text-sm divide-y divide-slate-100">
+                            <!-- JS арқылы толтырылады -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Егер мәлімет болмаса көрсетілетін блок -->
+                <div id="no-data-alert" class="text-center py-12 text-slate-400 space-y-2">
+                    <span class="text-4xl block">📋</span>
+                    <p class="text-sm font-medium">Журнал әлі бос. Сабақ нәтижелерін қосыңыз!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. ПРАКТИКАЛЫҚ ЖҰМЫС (NEW STEM LAB TAB) -->
+        <section id="tab-practical" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-6">
+                <div class="border-b pb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <span class="text-xs bg-amber-100 text-amber-800 font-bold px-3 py-1 rounded-full uppercase">STEM Зертханасы</span>
+                        <h3 class="text-2xl font-extrabold text-slate-800 title-font mt-2">🧪 Оқушыларға арналған практикалық тапсырмалар жинағы</h3>
+                        <p class="text-xs text-slate-500">Физикалық тәжірибе мен сандық талдауды біріктіретін зерттеу парақтары.</p>
+                    </div>
+                    <button onclick="copyProtocolTemplate()" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold px-4 py-2 rounded-xl text-xs transition flex items-center space-x-2">
+                        <i class="fa-solid fa-copy"></i>
+                        <span>Жұмыс парағын көшіру (Buffer)</span>
+                    </button>
+                </div>
+
+                <!-- Тапсырмаларды таңдау панелі -->
+                <div class="flex space-x-2 overflow-x-auto pb-2 border-b border-slate-100">
+                    <button onclick="switchPracticalTask('task1')" id="btn-task1" class="task-tab-btn px-4 py-2 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm whitespace-nowrap transition">Жұмыс №1: Нақты vs Виртуалды</button>
+                    <button onclick="switchPracticalTask('task2')" id="btn-task2" class="task-tab-btn px-4 py-2 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold text-xs sm:text-sm whitespace-nowrap transition">Жұмыс №2: Үлкен сандар заңы</button>
+                    <button onclick="switchPracticalTask('task3')" id="btn-task3" class="task-tab-btn px-4 py-2 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold text-xs sm:text-sm whitespace-nowrap transition">Жұмыс №3: Садақшы мен Мерген</button>
+                </div>
+
+                <!-- ТАПСЫРМА 1 -->
+                <div id="practical-task1" class="task-detail space-y-4">
+                    <div class="bg-amber-50/50 p-4 rounded-xl border border-amber-200 space-y-2">
+                        <h4 class="font-bold text-amber-900 text-base">🔬 №1 Практикалық жұмыс: Физикалық және виртуалды лақтыруды зерттеу</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            <strong>Мақсаты:</strong> Нақты қолмен лақтырылған асық пен компьютерлік симуляция нәтижелерінің арасындағы ұқсастық пен айырмашылықты талдау, ықтималдықтардың өмірлік сәйкестігін түсіну.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
+                        <div class="space-y-3">
+                            <h5 class="font-bold text-slate-800 text-sm">📋 Орындау алгоритмі:</h5>
+                            <ul class="space-y-2 text-xs text-slate-600 list-decimal pl-4">
+                                <li><strong>Физикалық тәжірибе:</strong> Достарыңызбен немесе жеке 20 рет нақты асықты еденге лақтырыңыз. Әр лақтырудың нәтижесін (Алшы, Тәйке, Бүк, Шік) қағазға белгілеңіз.</li>
+                                <li><strong>Журналға енгізу:</strong> Платформадағы <span class="font-semibold text-teal-700 cursor-pointer" onclick="switchTab('journal')">«Сабақ журналы»</span> бөліміне өтіп, өз атыңызбен нәтижені жазыңыз.</li>
+                                <li><strong>Виртуалды тәжірибе:</strong> <span class="font-semibold text-teal-700 cursor-pointer" onclick="switchTab('simulator')">«Виртуалды симуляторға»</span> ауысып, «20 асық» лақтыруды орындаңыз.</li>
+                                <li><strong>Салғастыру:</strong> <span class="font-semibold text-teal-700 cursor-pointer" onclick="switchTab('analytics')">«Ықтималдық картасы»</span> парағын ашып, нақты статистика мен симуляция графигінің сәйкестігін тексеріңіз.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Интерактивті Зертханалық Есеп формасы -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3 text-xs">
+                            <h5 class="font-bold text-slate-800 flex justify-between">
+                                <span>✍️ Есептеме парағы (Интерактивті)</span>
+                                <span class="text-emerald-600" id="task1-status">Прогресс: 0/4</span>
+                            </h5>
+                            
+                            <div class="space-y-2">
+                                <label class="font-semibold text-slate-600 block">1. Физикалық тәжірибеде Бүк/Шік саны көп болды ма, әлде Алшы/Тәйке ме?</label>
+                                <select id="task1-q1" onchange="checkTask1Progress()" class="w-full bg-white border border-slate-200 rounded-lg p-2 focus:ring-2 focus:ring-amber-500">
+                                    <option value="">Таңдаңыз...</option>
+                                    <option value="1">Бүк пен Шік саны айтарлықтай басым болды</option>
+                                    <option value="2">Алшы мен Тәйке саны көп болды</option>
+                                    <option value="3">Барлығы тең түсті</option>
+                                </select>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="font-semibold text-slate-600 block">2. Неліктен Алшы мен Тәйке тұру ықтималдығы нақты өмірде төмен деп ойлайсыз?</label>
+                                <textarea id="task1-q2" oninput="checkTask1Progress()" placeholder="Физикалық пішіні, салмақ орталығы бойынша өз ойыңызды қысқаша жазыңыз..." class="w-full bg-white border border-slate-200 rounded-lg p-2 h-16 focus:ring-2 focus:ring-amber-500"></textarea>
+                            </div>
+
+                            <div class="flex items-center space-x-2">
+                                <input type="checkbox" id="task1-chk1" onchange="checkTask1Progress()" class="rounded text-amber-600">
+                                <label for="task1-chk1" class="font-medium text-slate-600">Деректерді Сабақ журналына енгіздім</label>
+                            </div>
+
+                            <div class="flex items-center space-x-2">
+                                <input type="checkbox" id="task1-chk2" onchange="checkTask1Progress()" class="rounded text-amber-600">
+                                <label for="task1-chk2" class="font-medium text-slate-600">Виртуалды лақтыруды симуляторда орындадым</label>
+                            </div>
+
+                            <button onclick="submitTask1()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold p-2 rounded-lg transition">Практикалық жұмысты қорғау</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ТАПСЫРМА 2 -->
+                <div id="practical-task2" class="task-detail space-y-4 hidden">
+                    <div class="bg-cyan-50/50 p-4 rounded-xl border border-cyan-200 space-y-2">
+                        <h4 class="font-bold text-cyan-900 text-base">📊 №2 Практикалық жұмыс: «Үлкен сандар заңын» визуализациялау</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            <strong>Мақсаты:</strong> Лақтыру саны (сынақтар саны) өскен сайын, тәжірибелік жиіліктің теориялық ықтималдыққа жақындайтынын (Үлкен сандар заңы) көзбен көріп, зерттеу.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
+                        <div class="space-y-3">
+                            <h5 class="font-bold text-slate-800 text-sm">📋 Орындау алгоритмі:</h5>
+                            <ul class="space-y-2 text-xs text-slate-600 list-decimal pl-4">
+                                <li><strong>1-Кезең (Шағын сынақ):</strong> Симуляторға өтіп, бәрін нөлдеңіз. Сосын <strong>5 асық</strong> лақтырыңыз. Статистиканы (пайыздарды) жазып алыңыз.</li>
+                                <li><strong>2-Кезең (Орташа сынақ):</strong> Симуляторды тазаламай, тағы <strong>50 асық</strong> лақтырыңыз (барлығы 55 болады). Графикті бақылаңыз.</li>
+                                <li><strong>3-Кезең (Ауқымды сынақ):</strong> Симуляторға тағы <strong>500 асық</strong> қосып лақтырыңыз. «Ықтималдық картасы» бөліміндегі бағандарды бақылаңыз.</li>
+                                <li><strong>Қорытынды жасау:</strong> Салыстыру бағандарындағы (тәжірибелік және теориялық) айырмашылық қай кезеңде ең аз болғанын талдаңыз.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Интерактивті Зертханалық Есеп формасы -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3 text-xs">
+                            <h5 class="font-bold text-slate-800">✍️ Тәжірибелік мәліметтер кестесі</h5>
+                            
+                            <div class="grid grid-cols-3 gap-2 text-[10px]">
+                                <div class="bg-white p-2 rounded border border-slate-200">
+                                    <span class="font-bold text-slate-500 block">5 асық түскенде:</span>
+                                    <label class="block mt-1">Алшы %:</label>
+                                    <input type="text" id="t2-v1" class="w-full border p-1 rounded mt-0.5">
+                                </div>
+                                <div class="bg-white p-2 rounded border border-slate-200">
+                                    <span class="font-bold text-slate-500 block">55 асық түскенде:</span>
+                                    <label class="block mt-1">Алшы %:</label>
+                                    <input type="text" id="t2-v2" class="w-full border p-1 rounded mt-0.5">
+                                </div>
+                                <div class="bg-white p-2 rounded border border-slate-200">
+                                    <span class="font-bold text-slate-500 block">555 асық түскенде:</span>
+                                    <label class="block mt-1">Алшы %:</label>
+                                    <input type="text" id="t2-v3" class="w-full border p-1 rounded mt-0.5">
+                                </div>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="font-semibold text-slate-600 block">Сынақ саны өскен сайын пайыздар қалай өзгерді?</label>
+                                <select id="task2-q1" class="w-full bg-white border border-slate-200 rounded-lg p-2 focus:ring-2 focus:ring-cyan-500">
+                                    <option value="">Таңдаңыз...</option>
+                                    <option value="1">Лақтыру көбейген сайын Алшы/Тәйке ~15%, Бүк/Шік ~35% теориялық деңгейіне жақындады.</option>
+                                    <option value="2">Ешқандай заңдылық байқалмады, пайыздар ретсіз секіріп тұрды.</option>
+                                    <option value="3">Лақтыру көбейген сайын Алшы саны 100%-ға жетті.</option>
+                                </select>
+                            </div>
+
+                            <button onclick="submitTask2()" class="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-bold p-2 rounded-lg transition">Зерттеуді бекіту</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ТАПСЫРМА 3 -->
+                <div id="practical-task3" class="task-detail space-y-4 hidden">
+                    <div class="bg-emerald-50/50 p-4 rounded-xl border border-emerald-200 space-y-2">
+                        <h4 class="font-bold text-emerald-900 text-base">🏹 №3 Практикалық жұмыс: Садақшы мен Мерген (Сәттілік ықтималдығы)</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            <strong>Мақсаты:</strong> Дене шынықтыру сабағындағы мергендікті (асықты тигізу дәлдігін) классикалық ықтималдық формуласы $P(A) = \frac{m}{n}$ арқылы математикалық бағалауды үйрену.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
+                        <div class="space-y-3">
+                            <h5 class="font-bold text-slate-800 text-sm">📋 Орындау алгоритмі:</h5>
+                            <ul class="space-y-2 text-xs text-slate-600 list-decimal pl-4">
+                                <li><strong>Ойын алаңы:</strong> Еденге шеңбер сызып, ортасына 5 асық тізіңіз (Табан).</li>
+                                <li><strong>Ату сынағы:</strong> 3 метр қашықтықтан шеңбердегі асықтарды сақамен <strong>10 рет</strong> атаңыз.</li>
+                                <li><strong>Тіркеу:</strong> Қанша рет тигенін ($m$) және жалпы талпыныс санын ($n = 10$) жазып алыңыз.</li>
+                                <li><strong>Есептеу:</strong> Осы мәліметтер арқылы өз мергендік ықтималдығыңызды есептеңіз. Мысалы, 4 рет тисе: $P(A) = 4/10 = 0.4$ немесе $40\%$.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Интерактивті Зертханалық Есеп формасы -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3 text-xs">
+                            <h5 class="font-bold text-slate-800">✍️ Мергендік картасын есептеу калькуляторы</h5>
+                            
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="font-semibold text-slate-600 block mb-1">Жалпы әрекет саны (n):</label>
+                                    <input type="number" id="t3-n" value="10" readonly class="w-full bg-slate-100 border border-slate-200 rounded-lg p-2 text-center font-bold">
+                                </div>
+                                <div>
+                                    <label class="font-semibold text-slate-600 block mb-1">Дөп тиген асықтар (m):</label>
+                                    <input type="number" id="t3-m" min="0" max="10" value="0" oninput="calculateAccuracy()" class="w-full bg-white border border-slate-200 rounded-lg p-2 text-center font-bold focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                            </div>
+
+                            <div class="bg-white p-3 rounded-xl border border-slate-100 text-center space-y-1">
+                                <span class="text-xs text-slate-500 font-medium uppercase">Сіздің мергендік ықтималдығыңыз P(A):</span>
+                                <span id="accuracy-result" class="text-2xl font-extrabold text-emerald-600 block">0%</span>
+                                <span id="accuracy-comment" class="text-[10px] text-slate-400">Сынақ мәнін енгізіңіз...</span>
+                            </div>
+
+                            <button onclick="submitTask3()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold p-2 rounded-lg transition">Нәтижені есепке қосу</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 5. ЫҚТИМАЛДЫҚТАР КАРТАСЫ (АНАЛИТИКА) -->
+        <section id="tab-analytics" class="tab-content hidden space-y-6">
+            <!-- Жалпы статистикалық шолу -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 text-center">
+                    <span class="text-xs text-slate-400 block font-medium uppercase">Жалпы лақтыру саны</span>
+                    <span id="stat-total-laqtyru" class="text-3xl font-extrabold text-slate-800 block mt-1">0</span>
+                    <span class="text-[10px] text-teal-600 font-medium">Виртуалды + Журнал</span>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 text-center">
+                    <span class="text-xs text-slate-400 block font-medium uppercase">Ең жиі қалып (Мода)</span>
+                    <span id="stat-moda-position" class="text-3xl font-extrabold text-slate-800 block mt-1">-</span>
+                    <span class="text-[10px] text-emerald-600 font-medium" id="stat-moda-percent">0% ықтималдық</span>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 text-center">
+                    <span class="text-xs text-slate-400 block font-medium uppercase">Алшы түсу көрсеткіші</span>
+                    <span id="stat-alshy-total" class="text-3xl font-extrabold text-slate-800 block mt-1">0</span>
+                    <span class="text-[10px] text-amber-600 font-medium" id="stat-alshy-percent">0%</span>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 text-center">
+                    <span class="text-xs text-slate-400 block font-medium uppercase">Сабақ белсенділігі</span>
+                    <span id="stat-student-count" class="text-3xl font-extrabold text-slate-800 block mt-1">0</span>
+                    <span class="text-[10px] text-cyan-600 font-medium">Тіркелген оқушы</span>
+                </div>
+            </div>
+
+            <!-- Графиктер және диаграммалар -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Диаграмма 1 -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+                    <h4 class="font-bold text-slate-800 border-b pb-3 flex items-center justify-between">
+                        <span>📊 Тәжірибелік және Теориялық ықтималдық салыстырмасы</span>
+                        <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded">Пайызбен %</span>
+                    </h4>
+                    <div class="relative h-64">
+                        <canvas id="probabilityCompareChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Диаграмма 2 -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+                    <h4 class="font-bold text-slate-800 border-b pb-3 flex items-center justify-between">
+                        <span>🍕 Асық қалыптарының пайыздық үлесі</span>
+                        <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded">Үлес</span>
+                    </h4>
+                    <div class="relative h-64 flex justify-center">
+                        <canvas id="sharePieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Сандық талдау түсіндірмесі -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+                <h4 class="font-bold text-slate-800">🧐 Мәліметтерді талдау және қорытындылау</h4>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm text-slate-600 leading-relaxed">
+                    <div class="space-y-2">
+                        <h5 class="font-bold text-teal-800">Үлкен сандар заңы:</h5>
+                        <p>Лақтырулар саны (іріктеме көлемі) неғұрлым көп болған сайын, біздің сабақта алған тәжірибелік ықтималдығымыз теориялық заңдылыққа (Алшы/Тәйке ~15%, Бүк/Шік ~35%) соғұрлым жақындай түседі.</p>
+                    </div>
+                    <div class="space-y-2">
+                        <h5 class="font-bold text-cyan-800">Салмақ орталығының рөлі:</h5>
+                        <p>Асық бір текті емес нысан. Оның бүйірлерінің ауданы үлкен болғандықтан, Бүк не Шік түсу жиілігі әрқашан жоғары болады. Осыны түсіну арқылы оқушылар физика мен математиканы өмірмен байланыстырады.</p>
+                    </div>
+                    <div class="space-y-2">
+                        <h5 class="font-bold text-emerald-800">Тәжірибелік қорытынды:</h5>
+                        <p id="analysis-dynamic-text">Әзірге деректер жеткіліксіз. Ойын симуляторы арқылы лақтырулар санын көбейтіңіз немесе журналға сабақ нәтижелерін енгізіңіз.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. ПЕДАГОГИКАЛЫҚ ИДЕЯ (ӘДІСТЕМЕЛІК БҰРЫШ) -->
+        <section id="tab-pedagogical" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-6">
+                <div class="border-b pb-4">
+                    <span class="text-xs bg-teal-100 text-teal-800 font-bold px-3 py-1 rounded-full uppercase">Мұғалімдерге әдістемелік көмек</span>
+                    <h3 class="text-2xl font-extrabold text-slate-800 title-font mt-2">«Асық ату нәтижелерінің ықтималдық картасын жасау» кіріктірілген сабақ идеясы</h3>
+                </div>
+
+                <div class="space-y-4 text-sm text-slate-600 leading-relaxed">
+                    <p>
+                        <strong>Пәні:</strong> Дене тәрбиесі (математика, цифрлық сауаттылықпен кіріктірілген STEM-сабақ).<br>
+                        <strong>Сабақтың мақсаты:</strong> Оқушылардың ұлттық ойынға деген қызығушылығын арттыра отырып, мергендік, ептілік дағдыларын дамыту; асықтың түсу жиілігін есептеу арқылы математикалық және цифрлық сауаттылығын қалыптастыру.
+                    </p>
+
+                    <div class="border-l-4 border-teal-500 pl-4 bg-teal-50 py-2 rounded-r-xl">
+                        <strong class="text-teal-950">Педагогикалық жаңашылдық:</strong>
+                        Дәстүрлі дене шынықтыру сабақтарында оқушылар тек физикалық жаттығулармен шектеледі. Бұл идея дене белсенділігі мен интеллектуалдық ізденісті біріктіреді. Оқушы асықты жай ғана атпайды, ол өз нәтижелерін сандық форматқа айналдырып, зерттеу жұмысын жүргізеді.
+                    </div>
+
+                    <h4 class="font-bold text-slate-800 text-base pt-2">📅 Сабақ кезеңдерінің жоспары:</h4>
+                    <ol class="list-decimal list-inside space-y-2 pl-2">
+                        <li><strong>Ұйымдастыру және теория (10 минут):</strong> Сынып топтарға бөлінеді. Оқушыларға асық түрлері, асық атудың физикасы мен ықтималдықтардың негізі түсіндіріледі.</li>
+                        <li><strong>Практикалық ойын кезеңі (20 минут):</strong> Оқушылар дене шынықтыру залында белгіленген қашықтықтан асық атады немесе лақтырады. Әр топ өз нәтижелерін (Алшы, Тәйке, Бүк, Шік) арнайы қағаз парағына жазып алады.</li>
+                        <li><strong>Цифрлық деректерді өңдеу (10 минут):</strong> Мектептегі IT сыныпта немесе планшет арқылы оқушылар осы платформаға кіріп, өз нәтижелерін енгізеді. Платформа ықтималдық картасы мен графигін автоматты түрде құрастырады.</li>
+                        <li><strong>Қорытындылау мен рефлексия (5 минут):</strong> Теориялық ықтималдық пен нақты сабақта алынған нәтижелер салыстырылып, "Үлкен сандар заңы" талданады.</li>
+                    </ol>
+
+                    <h4 class="font-bold text-slate-800 text-base pt-2">🎯 Күтілетін нәтижелер:</h4>
+                    <ul class="list-disc list-inside space-y-1.5 pl-2">
+                        <li>Ұлттық құндылықтарға деген құрмет пен қызығушылық артады.</li>
+                        <li>Математикалық есептеулердің өмірде қалай қолданылатынын нақты мысалда көреді.</li>
+                        <li>Деректермен жұмыс істеу (Data Literacy) және графикалық талдау дағдылары дамиды.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. ИНТЕРАКТИВТІ СЫНАҚ (QUIZ) -->
+        <section id="tab-quiz" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                <div class="border-b pb-4 mb-6">
+                    <h3 class="text-xl font-bold text-slate-800 title-font">🧠 Асық және Ықтималдық: Оқушылар білімін тексеру</h3>
+                    <p class="text-xs text-slate-500">Пәнаралық байланысты бекітуге арналған интерактивті шағын викторина.</p>
+                </div>
+
+                <!-- Викторина сұрақтары -->
+                <div id="quiz-container" class="space-y-6">
+                    <!-- Сұрақ 1 -->
+                    <div class="quiz-question-block space-y-3" data-correct="2">
+                        <p class="font-semibold text-slate-800">1. Асықтың қай түсу қалпы ең сәтті болып саналады және халық арасында биік мәртебені білдіреді?</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <button onclick="selectOption(this, 1)" class="option-btn text-left p-3.5 rounded-xl border border-slate-200 hover:bg-teal-50 transition font-medium text-sm">А) Тәйке</button>
+                            <button onclick="selectOption(this, 2)" class="option-btn text-left p-3.5 rounded-xl border border-slate-200 hover:bg-teal-50 transition font-medium text-sm">Ә) Алшы</button>
+                            <button onclick="selectOption(this, 3)" class="option-btn text-left p-3.5 rounded-xl border border-slate-200 hover:bg-teal-50 transition font-medium text-sm">Б) Бүк</button>
+                            <button onclick="selectOption(this, 4)" class="option-btn text-left p-3.5 rounded-xl border border-slate-200 hover:bg-teal-50 transition font-medium text-sm">В) Шік</button>
+                        </div>
+                    </div>
+
+                    <!-- Сұрақ 2 -->
+                    <div class="quiz-question-block space-y-3 hidden" data-correct="2">
+                        <p class="font-semibold text-slate-800">2. Асықтың Бүк немесе Шік түсу ықтималдығы неге Алшы мен Тәйкеге қарағанда әлдеқайда жоғары болады?</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <button onclick="selectOption(this, 1)" class="option-btn text-left p-3.5 rounded-xl border border-slate-200 hover:bg-teal-50 transition font-medium text-sm">А) Оларды лақтыру оңайырақ болғандықтан</button>
+                            <button onclick="selectOption(this, 2)" class="option-btn text-left p-3.5 rounded-xl border border-slate-200 hover:bg-teal-50 transition font-medium text-sm">Ә) Асықтың бүйір беттерінің ауданы үлкен және салмақ орталығы осыған бейім</button>
+                            <button onclick="selectOption(this, 3)" class="option-btn text-left p-3.5 rounded-xl border border-slate-200 hover:bg-teal-50 transition font-medium text-sm">Б) Бұл тек сәйкестік, ықтималдықтары бірдей</button>
+                            <button onclick="selectOption(this, 4)" class="option-btn text-left p-3.5 rounded-xl border border-slate-200 hover:bg-teal-50 transition font-medium text-sm">В) Мұны математика арқылы түсіндіру мүмкін емес</button>
+                        </div>
+                    </div>
+
+                    <!-- Сұрақ 3 -->
+                    <div class="quiz-question-block space-y-3 hidden" data-correct="3">
+                        <p class="font-semibold text-slate-800">3. Сыныпта асықты лақтыру санын 10-нан 1000-ға дейін арттырсақ, тәжірибелік ықтималдықта қандай өзгеріс болады?</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <button onclick="selectOption(this, 1)" class="option-btn text-left p-3.5 rounded-xl border border-slate-200 hover:bg-teal-50 transition font-medium text-sm">А) Нәтижелер мүлдем болжап болмайтын болады</button>
+                            <button onclick="selectOption(this, 2)" class="option-btn text-left p-3.5 rounded-xl border border-slate-200 hover:bg-teal-50 transition font-medium text-sm">Ә) Тәжірибелік ықтималдық теориялық ықтималдықтан алыстайды</button>
+                            <button onclick="selectOption(this, 3)" class="option-btn text-left p-3.5 rounded-xl border border-slate-200 hover:bg-teal-50 transition font-medium text-sm">Б) Ықтималдықтар теориялық заңдылыққа жақындап, тұрақтанады (Үлкен сандар заңы)</button>
+                            <button onclick="selectOption(this, 4)" class="option-btn text-left p-3.5 rounded-xl border border-slate-200 hover:bg-teal-50 transition font-medium text-sm">В) Ойын ережесі бұзылады</button>
+                        </div>
+                    </div>
+
+                    <!-- Басқару түймелері -->
+                    <div class="flex justify-between border-t pt-4">
+                        <span class="text-sm font-semibold text-slate-500" id="quiz-progress">Сұрақ: 1 / 3</span>
+                        <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="bg-teal-700 hover:bg-teal-800 text-white font-bold px-5 py-2 rounded-xl text-sm transition" disabled>
+                            Келесі сұрақ
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Викторина Нәтижесі -->
+                <div id="quiz-result" class="hidden text-center py-12 space-y-4">
+                    <span class="text-5xl block animate-bounce">🏆</span>
+                    <h4 class="text-2xl font-extrabold text-slate-800">Сынақты аяқтадыңыз!</h4>
+                    <p class="text-slate-600 text-sm max-w-md mx-auto" id="quiz-result-text">Сіз асық ату физикасы мен ықтималдықтар математикасын керемет меңгердіңіз.</p>
+                    <button onclick="restartQuiz()" class="bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white font-bold px-6 py-3 rounded-xl shadow-lg transition">
+                        Қайта тапсыру
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- НӘТИЖЕ ҚОСУ МОДАЛЬДЫ ТЕРЕЗЕСІ (Modal) -->
+    <div id="add-data-modal" class="fixed inset-0 bg-slate-900 bg-opacity-55 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 transform transition-all">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="text-lg font-bold text-slate-800">📋 Сабақ нәтижелерін қосу</h3>
+                <button onclick="closeAddDataModal()" class="text-slate-400 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            
+            <form id="data-form" onsubmit="saveJournalEntry(event)" class="space-y-3">
+                <div>
+                    <label class="text-xs font-bold text-slate-500 uppercase block mb-1">Оқушының аты-жөні:</label>
+                    <input type="text" id="form-student-name" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="Мысалы: Азамат Нұрланұлы">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-500 uppercase block mb-1">Сынып немесе Топ:</label>
+                    <input type="text" id="form-class" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="Мысалы: 7-А сыныбы, А тобы">
+                </div>
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                    <div>
+                        <label class="text-xs font-bold text-slate-500 uppercase block mb-1">👑 Алшы саны:</label>
+                        <input type="number" id="form-alshy" min="0" value="0" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-slate-500 uppercase block mb-1">🛡️ Тәйке саны:</label>
+                        <input type="number" id="form-taike" min="0" value="0" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-slate-500 uppercase block mb-1">🐪 Бүк саны:</label>
+                        <input type="number" id="form-buk" min="0" value="0" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-slate-500 uppercase block mb-1">🐏 Шік саны:</label>
+                        <input type="number" id="form-shik" min="0" value="0" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    </div>
+                </div>
+                
+                <div class="flex space-x-2 pt-4">
+                    <button type="button" onclick="closeAddDataModal()" class="w-1/2 border border-slate-200 text-slate-600 font-semibold p-2.5 rounded-xl text-sm hover:bg-slate-50 transition">Бас тарту</button>
+                    <button type="submit" class="w-1/2 bg-teal-700 hover:bg-teal-800 text-white font-semibold p-2.5 rounded-xl text-sm transition">Сақтау</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ТӨМЕНГІ ФУТЕР -->
+    <footer class="bg-slate-900 text-slate-400 py-6 border-t border-slate-800 text-xs text-center mt-auto">
+        <div class="max-w-7xl mx-auto px-4 space-y-2">
+            <p class="font-bold text-slate-300 title-font text-sm">«Асық ату нәтижелерінің ықтималдық картасы» — Интерактивті оқу-әдістемелік құралы</p>
+            <p>Дене тәрбиесі пәнінде цифрлық және математикалық сауаттылықты кіріктіру жобасы (STEM)</p>
+            <p class="text-slate-500">&copy; 2026 Барлық құқықтар қорғалған. Қазақстанның цифрлық білім беру бастамалары.</p>
+        </div>
+    </footer>
+
+    <!-- ОЙЫН ДЫБЫСТАРЫН СИНТЕЗДЕУГЕ АРНАЛҒАН ЖҮЙЕ (WEB AUDIO API) -->
+    <script>
+        // Асық атылғанда шығатын дыбысты сипаттайтын функция
+        function playAsykSound() {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContext) return;
+                const ctx = new AudioContext();
+                
+                // Ағаш/сүйек соғылғандай қысқа дыбыстар сериясы (сыртылдау)
+                for (let i = 0; i < 3; i++) {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(120 + (Math.random() * 80), ctx.currentTime + (i * 0.08));
+                    osc.frequency.exponentialRampToValueAtTime(10, ctx.currentTime + (i * 0.08) + 0.05);
+                    
+                    gain.gain.setValueAtTime(0.3, ctx.currentTime + (i * 0.08));
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + (i * 0.08) + 0.05);
+                    
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    
+                    osc.start(ctx.currentTime + (i * 0.08));
+                    osc.stop(ctx.currentTime + (i * 0.08) + 0.06);
+                }
+            } catch (e) {
+                console.log("Дыбыс қолдау көрсетілмеді:", e);
+            }
+        }
+    </script>
+
+    <!-- ПЛАТФОРМАНЫҢ ЛОГИКАСЫ ЖӘНЕ ДЕРЕКТЕРДІ БАСҚАРУ -->
+    <script>
+        // Бастапқы Деректер базасы (Мұғалімдер мысал ретінде қолдана алады)
+        let journalEntries = [
+            { id: 1, name: "Әлібек Мұрат", class: "7-А сыныбы", alshy: 3, taike: 2, buk: 8, shik: 7 },
+            { id: 2, name: "Диана Саятқызы", class: "7-А сыныбы", alshy: 1, taike: 4, buk: 6, shik: 9 },
+            { id: 3, name: "Руслан Бауыржан", class: "7-Б сыныбы", alshy: 5, taike: 1, buk: 10, shik: 4 }
+        ];
+
+        // Симулятордың ішкі статистикасы
+        let simStats = {
+            alshy: 0,
+            taike: 0,
+            buk: 0,
+            shik: 0,
+            total: 0
+        };
+
+        // Диаграммалар сілтемелері
+        let compareChart = null;
+        let pieChart = null;
+
+        // Мобильді мәзір
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+
+        // Навигациялық ауысулар
+        function switchTab(tabId) {
+            // Барлық парақтарды жасыру
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            // Таңдалғанды көрсету
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            // Мәзірдің белсенді түймелерін жаңарту
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-teal-800', 'text-white');
+                btn.classList.add('hover:bg-teal-600');
+            });
+
+            // Мобильді мәзірді жабу
+            document.getElementById('mobile-menu').classList.add('hidden');
+
+            // Диаграмманы жаңарту қажет болса
+            if (tabId === 'analytics') {
+                updateAnalyticsAndCharts();
+            }
+
+            showToast("Парақ сәтті ауыстырылды!", "📁");
+        }
+
+        // Custom Notification (Toast) көрсету
+        function showToast(text, icon = "💡") {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-icon').innerText = icon;
+            document.getElementById('toast-text').innerText = text;
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 2500);
+        }
+
+        /* ------------------ СИМУЛЯТОР ЛОГИКАСЫ ------------------ */
+        
+        // Физикалық ықтималдыққа сәйкес асықтың қалыптарын анықтау
+        // Алшы: 15%, Тәйке: 15%, Бүк: 35%, Шік: 35%
+        function getRandomAsykOutcome() {
+            const rand = Math.random() * 100;
+            if (rand < 15) return 'alshy';
+            if (rand < 30) return 'taike';
+            if (rand < 65) return 'buk';
+            return 'shik';
+        }
+
+        const asykUIConfig = {
+            alshy: { emoji: '👑', name: 'Алшы', bg: 'bg-teal-100 border-teal-300 text-teal-800' },
+            taike: { emoji: '🛡️', name: 'Тәйке', bg: 'bg-cyan-100 border-cyan-300 text-cyan-800' },
+            buk: { emoji: '🐪', name: 'Бүк', bg: 'bg-amber-100 border-amber-300 text-amber-800' },
+            shik: { emoji: '🐏', name: 'Шік', bg: 'bg-rose-100 border-rose-300 text-rose-800' }
+        };
+
+        function rollAsyks() {
+            playAsykSound();
+            const count = parseInt(document.getElementById('sim-count').value);
+            const playground = document.getElementById('asyk-playground');
+            playground.innerHTML = ''; // Тазалау
+            
+            showToast(`${count} асық лақтырылды!`, "🎲");
+
+            // Егер лақтыру саны көп болса, визуализация үшін тек алғашқы 10-ын ғана саламыз, бірақ бәрін есептейміз
+            const visibleCount = Math.min(count, 10);
+            
+            let tempResults = { alshy: 0, taike: 0, buk: 0, shik: 0 };
+
+            for (let i = 0; i < count; i++) {
+                const outcome = getRandomAsykOutcome();
+                tempResults[outcome]++;
+                simStats[outcome]++;
+                simStats.total++;
+            }
+
+            // Экранға асықтарды шығару
+            for (let i = 0; i < visibleCount; i++) {
+                // Визуалды асық ретінде карточка құрастыру
+                const outcomesList = Object.keys(tempResults).filter(k => tempResults[k] > 0);
+                const randomVisualOutcome = outcomesList[Math.floor(Math.random() * outcomesList.length)] || 'buk';
+                
+                const cfg = asykUIConfig[randomVisualOutcome];
+
+                const asykDiv = document.createElement('div');
+                asykDiv.className = `asyk-card ${cfg.bg} border p-4 rounded-2xl text-center w-24 h-28 shadow-md flex flex-col justify-between items-center rolling`;
+                asykDiv.innerHTML = `
+                    <span class="text-3xl">${cfg.emoji}</span>
+                    <span class="text-xs font-extrabold tracking-wider uppercase">${cfg.name}</span>
+                `;
+                playground.appendChild(asykDiv);
+            }
+
+            if (count > 10) {
+                const extraDiv = document.createElement('div');
+                extraDiv.className = "col-span-full text-center text-slate-500 font-medium text-xs mt-2";
+                extraDiv.innerText = `...және тағы ${count - 10} асық нәтижесі есепке алынды (Жалпы санаққа қосылды).`;
+                playground.appendChild(extraDiv);
+            }
+
+            document.getElementById('field-count-label').innerText = `Соңғы лақтыру: ${count} дана`;
+
+            // Статистикалық есепті жаңарту
+            updateSimStatsUI();
+        }
+
+        function updateSimStatsUI() {
+            const formatPercent = (val) => {
+                if (simStats.total === 0) return '0%';
+                return ((val / simStats.total) * 100).toFixed(1) + '%';
+            };
+
+            document.getElementById('sim-total-thrown').innerText = `Барлығы: ${simStats.total} рет`;
+            document.getElementById('sim-stat-alshy').innerText = `${simStats.alshy} (${formatPercent(simStats.alshy)})`;
+            document.getElementById('sim-stat-taike').innerText = `${simStats.taike} (${formatPercent(simStats.taike)})`;
+            document.getElementById('sim-stat-buk').innerText = `${simStats.buk} (${formatPercent(simStats.buk)})`;
+            document.getElementById('sim-stat-shik').innerText = `${simStats.shik} (${formatPercent(simStats.shik)})`;
+        }
+
+        function resetSimulator() {
+            simStats = { alshy: 0, taike: 0, buk: 0, shik: 0, total: 0 };
+            document.getElementById('asyk-playground').innerHTML = `
+                <div class="col-span-full text-center text-slate-400 py-12 space-y-2">
+                    <span class="text-5xl block animate-bounce">🎯</span>
+                    <p class="text-sm font-medium">Асықтарды лақтыру батырмасын басып, ойынды бастаңыз</p>
+                    <p class="text-xs">Нәтижелер сәтті нөлденді.</p>
+                </div>
+            `;
+            document.getElementById('field-count-label').innerText = "Лақтыру күтілуде...";
+            updateSimStatsUI();
+            showToast("Симулятор деректері тазартылды", "🧹");
+        }
+
+
+        /* ------------------ ЖУРНАЛ КЕСТЕСІ ЛОГИКАСЫ ------------------ */
+
+        function renderJournalTable() {
+            const tbody = document.getElementById('journal-table-body');
+            tbody.innerHTML = '';
+
+            if (journalEntries.length === 0) {
+                document.getElementById('no-data-alert').classList.remove('hidden');
+                return;
+            } else {
+                document.getElementById('no-data-alert').classList.add('hidden');
+            }
+
+            journalEntries.forEach((entry, idx) => {
+                const total = entry.alshy + entry.taike + entry.buk + entry.shik;
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition";
+                tr.innerHTML = `
+                    <td class="p-3 font-semibold text-slate-700">${entry.class}</td>
+                    <td class="p-3 text-slate-900 font-medium">${entry.name}</td>
+                    <td class="p-3 text-center text-teal-800 font-bold">${entry.alshy}</td>
+                    <td class="p-3 text-center text-cyan-800 font-bold">${entry.taike}</td>
+                    <td class="p-3 text-center text-amber-800 font-bold">${entry.buk}</td>
+                    <td class="p-3 text-center text-rose-800 font-bold">${entry.shik}</td>
+                    <td class="p-3 text-center font-extrabold text-slate-800 bg-slate-100 rounded-lg">${total}</td>
+                    <td class="p-3 text-right">
+                        <button onclick="deleteJournalEntry(${entry.id})" class="text-rose-500 hover:text-rose-700 p-1.5 transition">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function openAddDataModal() {
+            document.getElementById('add-data-modal').classList.remove('hidden');
+        }
+
+        function closeAddDataModal() {
+            document.getElementById('add-data-modal').classList.add('hidden');
+            document.getElementById('data-form').reset();
+        }
+
+        function saveJournalEntry(e) {
+            e.preventDefault();
+            const name = document.getElementById('form-student-name').value;
+            const classVal = document.getElementById('form-class').value;
+            const alshy = parseInt(document.getElementById('form-alshy').value) || 0;
+            const taike = parseInt(document.getElementById('form-taike').value) || 0;
+            const buk = parseInt(document.getElementById('form-buk').value) || 0;
+            const shik = parseInt(document.getElementById('form-shik').value) || 0;
+
+            const newEntry = {
+                id: Date.now(),
+                name,
+                class: classVal,
+                alshy,
+                taike,
+                buk,
+                shik
+            };
+
+            journalEntries.push(newEntry);
+            renderJournalTable();
+            closeAddDataModal();
+            showToast("Журнал жаңа дерекпен толықты!", "✅");
+        }
+
+        function deleteJournalEntry(id) {
+            journalEntries = journalEntries.filter(item => item.id !== id);
+            renderJournalTable();
+            showToast("Дерек журналдан жойылды", "🗑️");
+        }
+
+
+        /* ------------------ АНАЛИТИКА ЖӘНЕ ГРАФИКТЕР (CHART.JS) ------------------ */
+
+        function getUnifiedTotals() {
+            // Журнал мен Виртуалды симулятордың жалпы көрсеткіштерін біріктіру
+            let totals = { alshy: simStats.alshy, taike: simStats.taike, buk: simStats.buk, shik: simStats.shik };
+            
+            journalEntries.forEach(entry => {
+                totals.alshy += entry.alshy;
+                totals.taike += entry.taike;
+                totals.buk += entry.buk;
+                totals.shik += entry.shik;
+            });
+
+            const sum = totals.alshy + totals.taike + totals.buk + totals.shik;
+            return { totals, sum };
+        }
+
+        function updateAnalyticsAndCharts() {
+            const { totals, sum } = getUnifiedTotals();
+
+            // Жоғарғы статистикалық карточкаларды жаңарту
+            document.getElementById('stat-total-laqtyru').innerText = sum;
+            document.getElementById('stat-student-count').innerText = journalEntries.length;
+
+            const alshyPercent = sum > 0 ? ((totals.alshy / sum) * 100).toFixed(1) : 0;
+            document.getElementById('stat-alshy-total').innerText = totals.alshy;
+            document.getElementById('stat-alshy-percent').innerText = `${alshyPercent}% үлес`;
+
+            // Моданы анықтау (ең үлкен мәні бар қалып)
+            const arr = [
+                { name: 'Алшы 👑', value: totals.alshy },
+                { name: 'Тәйке 🛡️', value: totals.taike },
+                { name: 'Бүк 🐪', value: totals.buk },
+                { name: 'Шік 🐏', value: totals.shik }
+            ];
+            arr.sort((a, b) => b.value - a.value);
+            
+            if (sum > 0) {
+                document.getElementById('stat-moda-position').innerText = arr[0].name;
+                const modaPercent = ((arr[0].value / sum) * 100).toFixed(1);
+                document.getElementById('stat-moda-percent').innerText = `Жиілігі: ${modaPercent}%`;
+
+                // Динамикалық талдау мәтіні
+                let text = `Жиынтық лақтыру саны ${sum} құрады. `;
+                text += `Ең көп түскен қалып — ${arr[0].name} (${((arr[0].value / sum) * 100).toFixed(1)}%). `;
+                if (sum > 100) {
+                    text += "Лақтыру саны көп болғандықтан, ықтималдықтардың нақты заңдылықтары (Бүк пен Шіктің жоғары болуы) айқын көрініс табады.";
+                } else {
+                    text += "Үлкен сандар заңын тереңірек зерттеу үшін симуляторды көбірек қолданыңыз немесе оқушылар нәтижелерін енгізіңіз.";
+                }
+                document.getElementById('analysis-dynamic-text').innerText = text;
+            } else {
+                document.getElementById('stat-moda-position').innerText = "-";
+                document.getElementById('stat-moda-percent').innerText = "0% ықтималдық";
+            }
+
+            // Егер диаграммалар бұрын құрылған болса, оларды жою (қайта құру үшін)
+            if (compareChart) compareChart.destroy();
+            if (pieChart) pieChart.destroy();
+
+            // Тәжірибелік пайыздар
+            const expAlshy = sum > 0 ? (totals.alshy / sum) * 100 : 0;
+            const expTaike = sum > 0 ? (totals.taike / sum) * 100 : 0;
+            const expBuk = sum > 0 ? (totals.buk / sum) * 100 : 0;
+            const expShik = sum > 0 ? (totals.shik / sum) * 100 : 0;
+
+            // 1. Салыстырмалы Бағандық График
+            const ctx1 = document.getElementById('probabilityCompareChart').getContext('2d');
+            compareChart = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: ['Алшы 👑', 'Тәйке 🛡️', 'Бүк 🐪', 'Шік 🐏'],
+                    datasets: [
+                        {
+                            label: 'Тәжірибелік ықтималдық (%)',
+                            data: [expAlshy, expTaike, expBuk, expShik],
+                            backgroundColor: 'rgba(20, 184, 166, 0.85)', // Teal
+                            borderColor: 'rgb(13, 148, 136)',
+                            borderWidth: 1,
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Теориялық ықтималдық (%)',
+                            data: [15, 15, 35, 35], // Стандартты сүйек сипаттамасы
+                            backgroundColor: 'rgba(148, 163, 184, 0.4)', // Slate
+                            borderColor: 'rgb(100, 116, 139)',
+                            borderWidth: 1,
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) { return value + "%" }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // 2. Дөңгелек Үлес Диаграммасы
+            const ctx2 = document.getElementById('sharePieChart').getContext('2d');
+            pieChart = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Алшы', 'Тәйке', 'Бүк', 'Шік'],
+                    datasets: [{
+                        data: [totals.alshy, totals.taike, totals.buk, totals.shik],
+                        backgroundColor: [
+                            'rgb(20, 184, 166)', // Teal
+                            'rgb(6, 182, 212)',  // Cyan
+                            'rgb(245, 158, 11)', // Amber
+                            'rgb(244, 63, 94)'   // Rose
+                        ],
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+
+        /* ------------------ ИНТЕРАКТИВТІ СЫНАҚ (QUIZ) ------------------ */
+
+        let currentQuestionIdx = 0;
+        let score = 0;
+        const questions = document.querySelectorAll('.quiz-question-block');
+
+        function selectOption(btn, value) {
+            // Ағымдағы сұрақтың опцияларын белсенділіктен шығару
+            const parent = btn.closest('.quiz-question-block');
+            parent.querySelectorAll('.option-btn').forEach(b => {
+                b.classList.remove('bg-teal-700', 'text-white', 'border-teal-700');
+                b.classList.add('border-slate-200', 'hover:bg-teal-50');
+            });
+
+            // Таңдалған батырманы белсенді ету
+            btn.classList.add('bg-teal-700', 'text-white', 'border-teal-700');
+            btn.classList.remove('border-slate-200', 'hover:bg-teal-50');
+
+            // Сақтау (Мәнді уақытша дерекке тіркеу)
+            parent.setAttribute('data-selected', value);
+
+            // Келесі түймесін белсенді ету
+            document.getElementById('quiz-next-btn').removeAttribute('disabled');
+        }
+
+        function nextQuizQuestion() {
+            const currentBlock = questions[currentQuestionIdx];
+            const selected = parseInt(currentBlock.getAttribute('data-selected'));
+            const correct = parseInt(currentBlock.getAttribute('data-correct'));
+
+            if (selected === correct) {
+                score++;
+            }
+
+            // Келесі сұраққа ауысу
+            currentBlock.classList.add('hidden');
+            currentQuestionIdx++;
+
+            if (currentQuestionIdx < questions.length) {
+                questions[currentQuestionIdx].classList.remove('hidden');
+                document.getElementById('quiz-progress').innerText = `Сұрақ: ${currentQuestionIdx + 1} / ${questions.length}`;
+                document.getElementById('quiz-next-btn').setAttribute('disabled', 'true');
+                
+                if (currentQuestionIdx === questions.length - 1) {
+                    document.getElementById('quiz-next-btn').innerText = "Нәтижені көру";
+                }
+            } else {
+                // Викторинаны аяқтау
+                document.getElementById('quiz-container').classList.add('hidden');
+                document.getElementById('quiz-result').classList.remove('hidden');
+                
+                let feedbackText = `Сіз ${questions.length} сұрақтың ${score}-іне дұрыс жауап бердіңіз. `;
+                if (score === questions.length) {
+                    feedbackText += "Керемет көрсеткіш! Асық ойыны мен ықтималдық теориясын толық меңгердіңіз! 🌟";
+                } else if (score >= 1) {
+                    feedbackText += "Жақсы нәтиже! Біліміңізді одан әрі шыңдауға мүмкіндігіңіз бар.";
+                } else {
+                    feedbackText += "Сабақ мазмұны мен педагогикалық идеяны қайта оқып шығуды ұсынамыз.";
+                }
+                document.getElementById('quiz-result-text').innerText = feedbackText;
+            }
+        }
+
+        function restartQuiz() {
+            currentQuestionIdx = 0;
+            score = 0;
+            
+            questions.forEach((q, idx) => {
+                q.classList.add('hidden');
+                q.removeAttribute('data-selected');
+                q.querySelectorAll('.option-btn').forEach(b => {
+                    b.className = "option-btn text-left p-3.5 rounded-xl border border-slate-200 hover:bg-teal-50 transition font-medium text-sm";
+                });
+            });
+
+            questions[0].classList.remove('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('quiz-progress').innerText = `Сұрақ: 1 / ${questions.length}`;
+            document.getElementById('quiz-next-btn').innerText = "Келесі сұрақ";
+            document.getElementById('quiz-next-btn').setAttribute('disabled', 'true');
+        }
+
+        /* ------------------ STREAMING_CHUNK: Practical Task Tab Switsher and Logic ------------------ */
+        /* ------------------ ПРАКТИКАЛЫҚ ЖҰМЫС ЛОГИКАСЫ ------------------ */
+
+        function switchPracticalTask(taskId) {
+            // Тапсырма мазмұндарын жасыру
+            document.querySelectorAll('.task-detail').forEach(detail => {
+                detail.classList.add('hidden');
+            });
+            // Таңдалғанды көрсету
+            document.getElementById(`practical-${taskId}`).classList.remove('hidden');
+
+            // Түймелердің белсенді стильдерін жаңарту
+            document.querySelectorAll('.task-tab-btn').forEach(btn => {
+                btn.className = "task-tab-btn px-4 py-2 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold text-xs sm:text-sm whitespace-nowrap transition";
+            });
+
+            const activeBtn = document.getElementById(`btn-${taskId}`);
+            if (taskId === 'task1') {
+                activeBtn.className = "task-tab-btn px-4 py-2 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm whitespace-nowrap transition";
+            } else if (taskId === 'task2') {
+                activeBtn.className = "task-tab-btn px-4 py-2 rounded-lg bg-cyan-600 text-white font-bold text-xs sm:text-sm whitespace-nowrap transition";
+            } else if (taskId === 'task3') {
+                activeBtn.className = "task-tab-btn px-4 py-2 rounded-lg bg-emerald-600 text-white font-bold text-xs sm:text-sm whitespace-nowrap transition";
+            }
+        }
+
+        // Тапсырма 1 прогресін бақылау
+        function checkTask1Progress() {
+            let progress = 0;
+            if (document.getElementById('task1-q1').value !== "") progress++;
+            if (document.getElementById('task1-q2').value.trim() !== "") progress++;
+            if (document.getElementById('task1-chk1').checked) progress++;
+            if (document.getElementById('task1-chk2').checked) progress++;
+
+            document.getElementById('task1-status').innerText = `Прогресс: ${progress}/4`;
+        }
+
+        function submitTask1() {
+            const q1 = document.getElementById('task1-q1').value;
+            const q2 = document.getElementById('task1-q2').value.trim();
+            const chk1 = document.getElementById('task1-chk1').checked;
+            const chk2 = document.getElementById('task1-chk2').checked;
+
+            if (!q1 || !q2 || !chk1 || !chk2) {
+                showToast("Барлық сұрақтар мен шарттарды орындаңыз!", "❌");
+                return;
+            }
+
+            showToast("№1 Практикалық жұмыс сәтті қорғалды! Тамаша зерттеу!", "🏆");
+        }
+
+        function submitTask2() {
+            const v1 = document.getElementById('t2-v1').value;
+            const v2 = document.getElementById('t2-v2').value;
+            const v3 = document.getElementById('t2-v3').value;
+            const q1 = document.getElementById('task2-q1').value;
+
+            if (!v1 || !v2 || !v3 || !q1) {
+                showToast("Деректерді толық толтырыңыз!", "❌");
+                return;
+            }
+
+            showToast("№2 Практикалық жұмыс есептелді. Үлкен сандар заңы дәлелденді!", "🏆");
+        }
+
+        // Тапсырма 3: Мергендікті есептеу
+        function calculateAccuracy() {
+            const m = parseInt(document.getElementById('t3-m').value) || 0;
+            const n = 10;
+            const percentage = (m / n) * 100;
+
+            const resSpan = document.getElementById('accuracy-result');
+            const commSpan = document.getElementById('accuracy-comment');
+
+            resSpan.innerText = `${percentage}%`;
+
+            if (percentage >= 80) {
+                resSpan.className = "text-2xl font-extrabold text-emerald-600 block";
+                commSpan.innerText = "Керемет мерген! Ықтималдық сіздің пайдаңызда.";
+            } else if (percentage >= 40) {
+                resSpan.className = "text-2xl font-extrabold text-amber-600 block";
+                commSpan.innerText = "Жақсы нәтиже. Тәжірибені шыңдау қажет.";
+            } else {
+                resSpan.className = "text-2xl font-extrabold text-rose-600 block";
+                commSpan.innerText = "Мергендікті арттыру үшін координацияны дамытыңыз.";
+            }
+        }
+
+        function submitTask3() {
+            const m = parseInt(document.getElementById('t3-m').value) || 0;
+            showToast(`Мергендік деңгейіңіз (${m * 10}%) сақталды!`, "🎯");
+        }
+
+        // Жұмыс протоколын аралық сақтағышқа көшіру (Clipboard Fallback)
+        function copyProtocolTemplate() {
+            const templateText = `АСЫҚ АТУ ЖӘНЕ ЫҚТИМАЛДЫҚ КАРТАСЫ - ПРАКТИКАЛЫҚ ЖҰМЫС ПРОТОКОЛЫ
+Оқушының аты-жөні: __________________________
+Сыныбы: __________ Күні: ___________________
+
+1-Тапсырма: Нақты және Виртуалды тәжірибе
+- Нақты лақтыру нәтижесі (20 рет):
+  Алшы: ___ Тәйке: ___ Бүк: ___ Шік: ___
+- Симулятор нәтижесі (20 рет):
+  Алшы: ___ Тәйке: ___ Бүк: ___ Шік: ___
+- Нақты өмірде Алшының аз түсу себебі: __________________________________________________
+
+2-Тапсырма: Үлкен сандар заңы
+- Алшы жиілігі (5 сынақ): ____ %
+- Алшы жиілігі (55 сынақ): ____ %
+- Алшы жиілігі (555 сынақ): ____ %
+- Тұжырым: Сынақ саны өскен сайын, тәжірибелік жиілік _________________________________
+
+3-Тапсырма: Мергендік коэффициенті
+- Тиген асықтар саны (m): ___ (10-нан)
+- Сәттілік ықтималдығы P(A) = m/n = _________ %`;
+
+            // Тексеруден өткен clipboard функциясы
+            const tempInput = document.createElement("textarea");
+            tempInput.value = templateText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+
+            showToast("Протокол үлгісі буферге көшірілді! Word немесе блокнотқа қойыңыз.", "📋");
+        }
+
+        /* ------------------ БАСТАПҚЫ ІСКЕ ҚОСУ ------------------ */
+        window.onload = function() {
+            renderJournalTable();
+            updateSimStatsUI();
+            updateAnalyticsAndCharts();
+        };
+
+    </script>
+</body>
+</html>
